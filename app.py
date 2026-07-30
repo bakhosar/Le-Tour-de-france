@@ -37,7 +37,14 @@ def obtener_tasas():
     except:
         pass
         
-    return jsonify({"p2p": precio_p2p, "bcv": precio_bcv})
+    # Calculamos la Tasa de Intervención (BCV + 0.5%)
+    tasa_intervencion = round(precio_bcv * 1.005, 4) if precio_bcv else None
+
+    return jsonify({
+        "p2p": precio_p2p, 
+        "bcv": precio_bcv,
+        "tasa_intervencion": tasa_intervencion
+    })
 
 if __name__ == '__main__':
     app.run(port=5000)
