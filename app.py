@@ -15,12 +15,12 @@ def obtener_tasas():
     payload = {
         "fiat": "VES",
         "page": 1,
-        "rows": 3,
+        "rows": 10,
         "tradeType": "SELL",
         "asset": "USDT",
         "countries": [],
         "payTypes": ["BancoDeVenezuela"],
-        "publisherType": None
+        "publisherType": "merchant"  # Solo comerciantes verificados
     }
     headers = {
         "Content-Type": "application/json",
@@ -35,10 +35,20 @@ def obtener_tasas():
         res_p2p = requests.post(url_p2p, json=payload, headers=headers, timeout=10)
         res_p2p.raise_for_status()
         datos_p2p = res_p2p.json().get('data', [])
-        if datos_p2p:
+        
+        # Filtrar anuncios que NO sean promocionados
+        anuncios_normales = [
+            float(ad['adv']['price'])
+            for ad in datos_p2p
+            if not ad.get('privilegeDesc')
+        ]
+        
+        if anuncios_normales:
+            # Promedio de los primeros 3 anuncios reales (o menos si hay pocos)
+            top_3 = anuncios_normales[:3]
+            precio_p2p = f"{sum(top_3) / len(top_3):.2f}"
+        elif datos_p2p:
             precio_p2p = datos_p2p[0]['adv']['price']
-        else:
-            print(f"Binance P2P devolvió lista vacía: {res_p2p.text[:200]}")
     except Exception as e:
         print(f"Error consultando Binance P2P: {e}")
 
@@ -54,7 +64,6 @@ def obtener_tasas():
     except Exception as e:
         print(f"Error consultando BCV: {e}")
         
-    # Calculamos la Tasa de Intervención (BCV + 0.5%)
     tasa_intervencion = round(precio_bcv * 1.005, 4) if precio_bcv else None
 
     return jsonify({
