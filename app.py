@@ -20,7 +20,8 @@ def obtener_tasas():
         "asset": "USDT",
         "countries": [],
         "payTypes": ["BancoDeVenezuela"],
-        "publisherType": "merchant"  # Solo comerciantes verificados
+        "publisherType": "merchant",  # Solo comerciantes verificados
+        "transAmount": "1000000"      # Monto mínimo de 1.000.000 Bs
     }
     headers = {
         "Content-Type": "application/json",
